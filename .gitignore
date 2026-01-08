@@ -1,0 +1,19 @@
+# Composer
+/vendor/
+composer.lock
+
+# Fichiers sensibles - NE JAMAIS COMMITER
+email_worker.php
+sunlog-portage-firebase-adminsdk-*.json
+firebase-admin-setup/serviceAccountKey.json
+**/serviceAccountKey.json
+*.pem
+*.key
+
+# Logs
+*.log
+email_worker.log
+
+# OS
+.DS_Store
+Thumbs.db

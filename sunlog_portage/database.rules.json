@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    
+    "documents": {
+      ".indexOn": ["userId", "status", "createdAt", "type"]
+    },
+    
+    "sharedDocuments": {
+      ".indexOn": ["fromUserId", "toUserId", "createdAt"]
+    },
+    
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["timestamp"],
+      "$uid": {
+        ".read": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'rh' || root.child('users').child(auth.uid).child('role').val() === 'consultant')",
+        ".write": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'rh' || root.child('users').child(auth.uid).child('role').val() === 'consultant')",
+        ".indexOn": ["timestamp", "isRead"],
+        "$notificationId": {
+          ".read": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'rh' || root.child('users').child(auth.uid).child('role').val() === 'consultant')",
+          ".write": "auth != null && ($uid === auth.uid || root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'rh' || root.child('users').child(auth.uid).child('role').val() === 'consultant')"
+        }
+      }
+    },
+    
+    "users": {
+      ".indexOn": ["role"]
+    },
+    
+    "email_queue": {
+      ".read": false,
+      ".write": "auth != null",
+      ".indexOn": ["status", "createdAt"],
+      "$emailId": {
+        ".validate": "newData.hasChildren(['to', 'subject', 'text', 'status', 'createdAt', 'attempts']) && newData.child('to').isString() && newData.child('subject').isString() && newData.child('text').isString() && newData.child('status').val() === 'pending' && newData.child('attempts').isNumber()"
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+# Configuration GitLab CI/CD pour Flutter
+# Ce fichier automatise les tests, l'analyse de code et les builds
+
+# Image Docker avec Flutter pré-installé
+image: ghcr.io/cirruslabs/flutter:stable
+
+# Cache pour accélérer les builds
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .pub-cache/
+    - .dart_tool/
+    - build/
+
+# Étapes exécutées avant chaque job
+before_script:
+  - export PUB_CACHE=.pub-cache
+  - flutter doctor -v
+  - flutter pub get
+
+# Définition des stages (étapes) du pipeline
+stages:
+  - analyze
+  - test
+  - build
+
+# Job 1 : Analyse de code
+analyze:
+  stage: analyze
+  script:
+    - echo "🔍 Analyse du code Dart..."
+    - flutter analyze
+    - echo "📋 Formatage du code..."
+    - dart format --set-exit-if-changed lib/ test/
+  only:
+    - main
+    - develop
+    - merge_requests
+  allow_failure: false
+
+# Job 2 : Tests unitaires
+test:
+  stage: test
+  script:
+    - echo "🧪 Exécution des tests..."
+    - flutter test --coverage
+    - echo "📊 Génération du rapport de couverture..."
+  coverage: '/lines[\.]+: \d+\.\d+%/'
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 30 days
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# Job 3 : Build Android APK (pour tests)
+build_apk_debug:
+  stage: build
+  script:
+    - echo "🏗️ Build APK Debug..."
+    - flutter build apk --debug
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
+    expire_in: 7 days
+  only:
+    - develop
+    - merge_requests
+
+# Job 4 : Build Android APK Release (branche main uniquement)
+build_apk_release:
+  stage: build
+  script:
+    - echo "🏗️ Build APK Release..."
+    - flutter build apk --release
+    - echo "✅ APK Release créé avec succès"
+  artifacts:
+    name: "sunlog-portage-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 90 days
+  only:
+    - main
+  when: manual  # Nécessite une action manuelle pour lancer
+
+# Job 5 : Build Android App Bundle (pour Play Store)
+build_appbundle:
+  stage: build
+  script:
+    - echo "📦 Build App Bundle pour Play Store..."
+    - flutter build appbundle --release
+    - echo "✅ App Bundle créé avec succès"
+  artifacts:
+    name: "sunlog-portage-bundle-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - build/app/outputs/bundle/release/app-release.aab
+    expire_in: 90 days
+  only:
+    - main
+  when: manual  # Nécessite une action manuelle pour lancer
+
+# Job 6 : Build iOS (si vous avez un runner macOS)
+# build_ios:
+#   stage: build
+#   script:
+#     - echo "🍎 Build iOS..."
+#     - flutter build ios --release --no-codesign
+#   artifacts:
+#     paths:
+#       - build/ios/iphoneos/Runner.app
+#     expire_in: 30 days
+#   only:
+#     - main
+#   tags:
+#     - macos  # Nécessite un GitLab Runner sur macOS
+#   when: manual
+
+# Variables d'environnement globales
+variables:
+  FLUTTER_VERSION: "stable"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"

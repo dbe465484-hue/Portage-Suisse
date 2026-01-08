@@ -1,0 +1,14 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#057E43"
+  adaptive_icon_foreground: "assets/images/logo.png"
+  # Pour Android adaptative, le logo sera automatiquement plus petit
+  # car il utilise la safe zone (66% de l'icône)
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  web:
+    generate: false
+  windows:
+    generate: false

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="pragma" content="no-cache">
+  <meta http-equiv="expires" content="0">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="sunlog_portage">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>sunlog_portage</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <script>
+    // Forcer le rechargement sans cache
+    var script = document.createElement('script');
+    script.src = 'flutter_bootstrap.js?v=' + new Date().getTime();
+    script.async = true;
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Nettoyage Cache</title>
+</head>
+<body>
+    <h1>Nettoyage du cache en cours...</h1>
+    <p id="status">Veuillez patienter...</p>
+    
+    <script>
+        async function cleanAll() {
+            const status = document.getElementById('status');
+            
+            // 1. Désinscrire tous les Service Workers
+            if ('serviceWorker' in navigator) {
+                const registrations = await navigator.serviceWorker.getRegistrations();
+                for (let registration of registrations) {
+                    await registration.unregister();
+                    status.innerHTML += '<br>? Service Worker désinscrit';
+                }
+            }
+            
+            // 2. Vider tous les caches
+            if ('caches' in window) {
+                const cacheNames = await caches.keys();
+                for (let name of cacheNames) {
+                    await caches.delete(name);
+                    status.innerHTML += '<br>? Cache supprimé: ' + name;
+                }
+            }
+            
+            status.innerHTML += '<br><br><strong style="color: green;">? Nettoyage terminé !</strong>';
+            status.innerHTML += '<br><br><a href="/" style="font-size: 20px; padding: 10px 20px; background: blue; color: white; text-decoration: none; border-radius: 5px;">Retour à l\'application</a>';
+        }
+        
+        cleanAll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règles pour la collection 'users'
+    match /users/{userId} {
+      // L'utilisateur peut lire et écrire son propre document
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // Les administrateurs peuvent lire tous les documents users
+      allow read: if request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Règles pour la collection 'documents'
+    match /documents/{document} {
+      // L'utilisateur peut accéder à ses documents
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      // Les administrateurs peuvent accéder à tous les documents
+      allow read, write: if request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Règles pour la collection 'notifications'
+    match /notifications/{notification} {
+      // L'utilisateur peut lire ses notifications
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      // Les administrateurs peuvent créer des notifications
+      allow write: if request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Règle pour la collection de test (temporaire pour debug)
+    match /test/{document} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Règle temporaire pour permettre l'inscription (à supprimer en production)
+    match /users/{userId} {
+      allow create: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "sunlog-portage",
+          "appId": "1:54120091723:android:9a8f65a56fa8c77c8efdce",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "sunlog-portage",
+          "configurations": {
+            "android": "1:54120091723:android:9a8f65a56fa8c77c8efdce",
+            "ios": "1:54120091723:ios:b7bd03f8f641179d8efdce",
+            "macos": "1:54120091723:ios:b7bd03f8f641179d8efdce",
+            "web": "1:54120091723:web:97f673acb1ea19708efdce",
+            "windows": "1:54120091723:web:d68da280aa34f10c8efdce"
+          }
+        }
+      }
+    }
+  }
+}
